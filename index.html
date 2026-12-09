@@ -285,6 +285,8 @@ tr.total td{border-top:2px solid var(--line-strong);font-weight:800;font-size:.9
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 8.2l5.9-.9z"/></svg>קצין</button>
     <button id="tab-career" role="tab" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 14l3-3 2 2 5-6"/></svg>תכנון קריירה</button>
+    <button id="tab-pension" role="tab" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>תכנון פנסיוני</button>
   </div>
   <p class="hint" id="trackHint"></p>
 
@@ -409,6 +411,61 @@ tr.total td{border-top:2px solid var(--line-strong);font-weight:800;font-size:.9
       </div>
     </div>
   </div><!-- /careerView -->
+
+  <div id="pensionView" hidden>
+    <style>
+      #pensionControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:15px 20px}
+      .pfield{display:flex;flex-direction:column;gap:7px}
+      .pf-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+      .pf-lbl{font-size:13px;color:var(--ink-soft,#59647e);font-weight:600}
+      .pf-val{font-size:15px;font-weight:700;color:var(--accent-ink,#1a3fb0);font-variant-numeric:tabular-nums;white-space:nowrap}
+      .prange{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:5px;background:var(--line,#e2e8f3);outline:none;margin:4px 0}
+      .prange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent,#1d4ed8);border:3px solid var(--surface,#fff);box-shadow:0 1px 4px rgba(0,0,0,.22);cursor:pointer}
+      .prange::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent,#1d4ed8);border:3px solid var(--surface,#fff);cursor:pointer}
+      .pnum{width:100%;padding:8px 10px;border:1px solid var(--line-strong,#ccd5e6);border-radius:9px;background:var(--surface,#fff);color:inherit;font-size:14px;font-family:inherit;font-variant-numeric:tabular-nums}
+      .pf-hint{font-size:11px;color:var(--ink-faint,#8b95ac);line-height:1.45}
+    </style>
+    <p class="hint" id="pensionHint">תכנון פנסיוני — ממשיך את תכנון הקריירה שבניתם. בכל שנה מופרשים אחוזי הפנסיה מהשכר החזוי, החיסכון צובר תשואה עד גיל הפרישה, והקצבה החודשית = הסכום הצבור ÷ מקדם הקצבה. שחקו עם התשואה וגיל הפרישה כדי לראות את ההשפעה.</p>
+
+    <section class="panel cur">
+      <div class="panel-head"><span class="dot"></span><h3>הנחות התכנון</h3></div>
+      <div class="panel-body" id="pensionControls"></div>
+    </section>
+
+    <section class="summary" aria-label="סיכום פנסיוני" style="margin-top:16px">
+      <div class="kpi sim"><div class="lbl"><span class="swatch"></span>סכום צבור בפרישה</div><div class="val tnum" id="pen-bal">—</div><div class="sub" id="pen-bal-sub">—</div></div>
+      <div class="kpi delta"><div class="lbl">קצבה חודשית בפרישה</div><div class="val tnum" id="pen-annuity">—</div><div class="sub" id="pen-annuity-sub">—</div></div>
+      <div class="kpi cur"><div class="lbl"><span class="swatch"></span>שיעור תחלופה</div><div class="val tnum" id="pen-replace">—</div><div class="sub">מהשכר האחרון</div></div>
+    </section>
+
+    <section class="result" style="margin-top:16px">
+      <div class="result-head"><h2>צבירת החיסכון עד הפרישה</h2><span class="sub">יתרה צפויה בכל שנה</span></div>
+      <div id="chartPension" class="chartbox"></div>
+    </section>
+
+    <section class="result" style="margin-top:16px">
+      <div class="result-head">
+        <h2>טבלת צבירה</h2>
+        <button class="pdf-btn" id="pensionPdfBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h9l3 3v4"/><path d="M6 18H4a2 2 0 01-2-2v-4a2 2 0 012-2h16a2 2 0 012 2v4a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          ייצוא PDF
+        </button>
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>גיל</th><th>שנה</th><th class="n">שכר חודשי</th><th class="n">הפקדה שנתית</th><th class="n">יתרה צבורה</th></tr></thead>
+          <tbody id="pensionRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="notes">
+      <div class="card-note info" id="pensionDisclaimer">
+        <div class="hd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>איך זה מחושב</div>
+        בכל שנה מופרשים אחוזי הפנסיה מהשכר החזוי בתכנון הקריירה, היתרה צוברת את התשואה השנתית שבחרתם, וכך עד גיל הפרישה. הקצבה החודשית = הסכום הצבור ÷ מקדם הקצבה. שיעור ההפרשה (ברירת מחדל 20.5% = עובד 7% + מעסיק 7.5% + פיצויים 6%, לפי התלוש) ומקדם הקצבה ניתנים לעריכה — המקדם משתנה לפי הקרן, גיל הפרישה והמין. אב-טיפוס להמחשה בלבד — אינו ייעוץ פנסיוני, ואינו כולל דמי ניהול, קרן השתלמות, שינויי מדד או שינויי מקדם עתידיים.
+      </div>
+    </div>
+  </div><!-- /pensionView -->
 </div>
 <div id="exportHost" aria-hidden="true" style="position:fixed;left:-99999px;top:0;width:760px;background:#fff"></div>
 
@@ -1071,14 +1128,17 @@ document.getElementById("pdfBtn").onclick=exportPDF;
 
 /* ---- מסלול + תצוגה + ערכת נושא ---- */
 function setMode(m){
-  const career=(m==="career");
-  document.getElementById("tab-career").setAttribute("aria-pressed",career);
-  document.getElementById("simView").hidden=career;
-  document.getElementById("careerView").hidden=!career;
-  document.getElementById("trackHint").hidden=career;
-  if(career){document.getElementById("tab-nco").setAttribute("aria-pressed",false);
+  const isCareer=(m==="career"), isPension=(m==="pension");
+  document.getElementById("tab-career").setAttribute("aria-pressed",isCareer);
+  document.getElementById("tab-pension").setAttribute("aria-pressed",isPension);
+  document.getElementById("simView").hidden=isCareer||isPension;
+  document.getElementById("careerView").hidden=!isCareer;
+  document.getElementById("pensionView").hidden=!isPension;
+  document.getElementById("trackHint").hidden=isCareer||isPension;
+  if(isCareer||isPension){document.getElementById("tab-nco").setAttribute("aria-pressed",false);
     document.getElementById("tab-katzin").setAttribute("aria-pressed",false);
-    initCareerFromContext();renderCareer();}
+    initCareerFromContext();
+    if(isCareer)renderCareer();else renderPension();}
   else setTrack(m);
 }
 function setTrack(t){
@@ -1086,8 +1146,10 @@ function setTrack(t){
   document.getElementById("tab-nco").setAttribute("aria-pressed",t==="nco");
   document.getElementById("tab-katzin").setAttribute("aria-pressed",t==="katzin");
   document.getElementById("tab-career").setAttribute("aria-pressed",false);
+  document.getElementById("tab-pension").setAttribute("aria-pressed",false);
   document.getElementById("simView").hidden=false;
   document.getElementById("careerView").hidden=true;
+  document.getElementById("pensionView").hidden=true;
   document.getElementById("trackHint").hidden=false;
   document.getElementById("trackHint").textContent=t==="nco"
     ? 'מסלול נגד (עולם חדש) — כולל תוספת מקצועית ותמריץ. שנו פרמטרים בעמודת "סימולציה" כדי לראות את ההשפעה.'
@@ -1097,6 +1159,7 @@ function setTrack(t){
 document.getElementById("tab-nco").onclick=()=>setMode("nco");
 document.getElementById("tab-katzin").onclick=()=>setMode("katzin");
 document.getElementById("tab-career").onclick=()=>setMode("career");
+document.getElementById("tab-pension").onclick=()=>setMode("pension");
 
 const themeBtn=document.getElementById("themeBtn");
 function applyTheme(t){t?document.documentElement.setAttribute("data-theme",t):document.documentElement.removeAttribute("data-theme");}
@@ -1105,7 +1168,8 @@ themeBtn.onclick=()=>{const cur=document.documentElement.getAttribute("data-them
   const dark=window.matchMedia("(prefers-color-scheme:dark)").matches;
   theme=cur?(cur==="dark"?"light":"dark"):(dark?"light":"dark");
   applyTheme(theme);try{localStorage.setItem("pss-theme",theme);}catch(e){}
-  if(!document.getElementById("careerView").hidden)renderCareer();};   // צביעת הגרפים מחדש לפי הערכה
+  if(!document.getElementById("careerView").hidden)renderCareer();
+  if(!document.getElementById("pensionView").hidden)renderPension();};   // צביעת הגרפים מחדש לפי הערכה
 
 document.getElementById("disclaimer").innerHTML=
   '<div class="hd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>אב-טיפוס להמחשה</div>'
@@ -1466,6 +1530,91 @@ function careerSheetHTML(){
   </div>`;
 }
 document.getElementById("careerPdfBtn").onclick=()=>pdfFromSheet(careerSheetHTML(),"תכנון_קריירה.pdf",document.getElementById("careerPdfBtn"));
+
+/* ============ תכנון פנסיוני ============ */
+// מתבסס על careerSeries() — השכר החזוי בכל שנה. הפרשות לפי התלוש (עובד 7% + מעסיק 7.5% + פיצויים 6% = 20.5%).
+const pens={ageNow:null, retireAge:67, ret:4.0, contrib:20.5, startBal:0, mekadem:null, mekademTouched:false};
+function defaultMekadem(age){return Math.round(200+(67-age)*2.8);}   // מקדם קצבה משוער לפי גיל — ניתן לעריכה
+function pensAgeNow(){return pens.ageNow!=null?pens.ageNow:Math.min(60,Math.max(25,21+(career.T0||0)));}
+function pensionSeries(){
+  const base=careerSeries();
+  const r=pens.ret/100, rate=pens.contrib/100, a0=pensAgeNow(), years=Math.max(0,pens.retireAge-a0);
+  const last=base.length?base[base.length-1].monthly:0;
+  const byY=y=>{const row=base.find(b=>b.year===y);return row?row.monthly:last;};
+  let bal=pens.startBal||0;
+  const rows=[{year:0,age:a0,rank:"גיל "+a0,monthly:byY(0),deposit:0,balance:r2(bal)}];
+  for(let y=1;y<=years;y++){const monthly=byY(y-1);const dep=r2(monthly*12*rate);bal=r2(bal*(1+r)+dep);
+    rows.push({year:y,age:a0+y,rank:"גיל "+(a0+y),monthly:byY(y),deposit:dep,balance:bal});}
+  const finalBal=rows[rows.length-1].balance;
+  const mek=(pens.mekademTouched&&pens.mekadem>0)?pens.mekadem:defaultMekadem(pens.retireAge);
+  const annuity=mek>0?r2(finalBal/mek):0;
+  return {rows,finalBal,annuity,mek,lastSalary:byY(years),years,a0};
+}
+function penSlider(id,label,min,max,step,val,fmt){
+  return `<div class="pfield"><div class="pf-top"><span class="pf-lbl">${label}</span><span class="pf-val" id="${id}-out">${fmt(val)}</span></div>`
+    +`<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" class="prange"></div>`;}
+function penNum(id,label,val,hint){
+  return `<div class="pfield"><div class="pf-top"><span class="pf-lbl">${label}</span></div>`
+    +`<input type="number" id="${id}" value="${val}" class="pnum" inputmode="decimal">${hint?`<div class="pf-hint">${hint}</div>`:''}</div>`;}
+function renderPensionControls(){
+  const a0=pensAgeNow();
+  const mek=(pens.mekademTouched&&pens.mekadem>0)?pens.mekadem:defaultMekadem(pens.retireAge);
+  document.getElementById("pensionControls").innerHTML=
+     penSlider("pen-age","גיל נוכחי",25,60,1,a0,v=>v)
+    +penSlider("pen-retire","גיל פרישה",57,67,1,pens.retireAge,v=>v)
+    +penSlider("pen-ret","תשואה שנתית (נטו)",0,8,0.25,pens.ret,v=>(+v).toFixed(2)+"%")
+    +penNum("pen-contrib","שיעור הפרשה לפנסיה (%)",pens.contrib,"מהתלוש: עובד 7% + מעסיק 7.5% + פיצויים 6% = 20.5%")
+    +penNum("pen-start","יתרה צבורה נוכחית (₪)",pens.startBal,"מתוך דוח הפנסיה שלכם. 0 אם מתחילים מאפס.")
+    +penNum("pen-mek","מקדם קצבה",mek,"משתנה לפי קרן, גיל פרישה ומין. ברירת מחדל משוערת לפי הגיל.");
+  const bind=(id,fn)=>{const x=document.getElementById(id);if(x)x.addEventListener("input",fn);};
+  bind("pen-age",e=>{pens.ageNow=+e.target.value;document.getElementById("pen-age-out").textContent=e.target.value;renderPensionOut();});
+  bind("pen-retire",e=>{pens.retireAge=+e.target.value;document.getElementById("pen-retire-out").textContent=e.target.value;
+    if(!pens.mekademTouched){const m=document.getElementById("pen-mek");if(m)m.value=defaultMekadem(pens.retireAge);}renderPensionOut();});
+  bind("pen-ret",e=>{pens.ret=+e.target.value;document.getElementById("pen-ret-out").textContent=(+e.target.value).toFixed(2)+"%";renderPensionOut();});
+  bind("pen-contrib",e=>{pens.contrib=parseFloat(e.target.value)||0;renderPensionOut();});
+  bind("pen-start",e=>{pens.startBal=parseFloat(e.target.value)||0;renderPensionOut();});
+  bind("pen-mek",e=>{pens.mekademTouched=true;pens.mekadem=parseFloat(e.target.value)||0;renderPensionOut();});
+}
+function renderPensionOut(){
+  const s=pensionSeries();
+  document.getElementById("pen-bal").textContent="₪ "+F0(s.finalBal);
+  document.getElementById("pen-bal-sub").textContent=s.years>0?("בגיל "+pens.retireAge+" · בעוד "+s.years+" שנים"):"כבר בגיל הפרישה";
+  document.getElementById("pen-annuity").textContent="₪ "+F0(s.annuity);
+  document.getElementById("pen-annuity-sub").textContent="מקדם "+s.mek+" · ברוטו, לכל החיים";
+  const rep=s.lastSalary>0?Math.round(s.annuity/s.lastSalary*100):0;
+  document.getElementById("pen-replace").textContent=rep+"%";
+  const cs=getComputedStyle(document.documentElement);
+  renderChart(document.getElementById("chartPension"),s.rows,"balance",cs.getPropertyValue("--up").trim());
+  document.getElementById("pensionRows").innerHTML=s.rows.map(r=>
+    `<tr${r.year===s.years&&s.years>0?' style="background:var(--accent-soft)"':''}><td class="rk">${r.age}</td><td>${r.year===0?"היום":"בעוד "+r.year}</td><td class="n tnum">${F(r.monthly)}</td><td class="n tnum">${r.deposit?F0(r.deposit):"—"}</td><td class="n tnum">${F0(r.balance)}</td></tr>`).join("");
+}
+function renderPension(){renderPensionControls();renderPensionOut();}
+function pensionSheetHTML(){
+  const s=pensionSeries();if(s.rows.length<2)return `<div style="font-family:Assistant,Arial,sans-serif;padding:26px;direction:rtl">בחרו גיל פרישה גדול מהגיל הנוכחי כדי לראות תחזית.</div>`;
+  const g=chartGeom(s.rows,"balance");
+  const col={line:"#0c7a45",area:"#0c7a45",grid:"#e2e8f3",axis:"#8b95ac",mline:"#ccd5e6",mfill:"#fff",mlbl:"#0c7a45"};
+  const now=new Date().toLocaleDateString("he-IL",{year:"numeric",month:"long",day:"numeric"});
+  const rep=s.lastSalary>0?Math.round(s.annuity/s.lastSalary*100):0;
+  let tb="";s.rows.forEach(r=>{tb+=`<tr${r.year===s.years?' style="background:#e8f4ec"':''}><td style="padding:5px 10px;border-bottom:1px solid #eef1f6">${r.age}</td><td style="padding:5px 10px;border-bottom:1px solid #eef1f6">${r.year===0?"היום":"+"+r.year}</td><td style="padding:5px 10px;border-bottom:1px solid #eef1f6;text-align:end">${F(r.monthly)}</td><td style="padding:5px 10px;border-bottom:1px solid #eef1f6;text-align:end">${r.deposit?F0(r.deposit):"—"}</td><td style="padding:5px 10px;border-bottom:1px solid #eef1f6;text-align:end">${F0(r.balance)}</td></tr>`;});
+  return `<div style="font-family:Assistant,Arial,sans-serif;color:#0e1626;background:#fff;padding:26px;width:760px;box-sizing:border-box;direction:rtl">
+    <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #0c7a45;padding-bottom:12px">
+      <div style="width:40px;height:40px;border-radius:11px;background:#0c7a45;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px">🏦</div>
+      <div><div style="font-family:Rubik,sans-serif;font-weight:700;font-size:20px">תכנון פנסיוני — חיסכון וקצבה</div>
+      <div style="font-size:12px;color:#59647e;margin-top:2px">הופק ב-${now}</div></div></div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <div style="flex:1;background:#f3f6fc;border-radius:10px;padding:10px 12px"><div style="font-size:11px;color:#59647e">סכום צבור בפרישה (גיל ${pens.retireAge})</div><div style="font-size:19px;font-weight:700">₪ ${F0(s.finalBal)}</div></div>
+      <div style="flex:1;background:#eef7f1;border-radius:10px;padding:10px 12px"><div style="font-size:11px;color:#59647e">קצבה חודשית (מקדם ${s.mek})</div><div style="font-size:19px;font-weight:700;color:#0c7a45">₪ ${F0(s.annuity)}</div></div>
+      <div style="flex:1;background:#f3f6fc;border-radius:10px;padding:10px 12px"><div style="font-size:11px;color:#59647e">שיעור תחלופה</div><div style="font-size:19px;font-weight:700">${rep}%</div></div></div>
+    <div style="margin-top:12px;font-size:12.5px;line-height:1.6"><b>הנחות:</b> גיל נוכחי ${s.a0} · תשואה שנתית ${(+pens.ret).toFixed(2)}% · שיעור הפרשה ${pens.contrib}% · יתרה התחלתית ₪ ${F0(pens.startBal)}. השכר בכל שנה נלקח מתכנון הקריירה.</div>
+    <div style="font-family:Rubik,sans-serif;font-weight:700;font-size:14px;margin:16px 0 4px">צבירת החיסכון עד הפרישה</div>
+    <svg viewBox="0 0 ${g.W} ${g.H}" width="700" height="272" style="display:block">${chartInner(s.rows,"balance",g,col)}</svg>
+    <div style="font-family:Rubik,sans-serif;font-weight:700;font-size:14px;margin:16px 0 4px">טבלת צבירה</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#f3f6fc;color:#59647e;font-size:11px">
+      <th style="text-align:start;padding:6px 10px;border-bottom:1.5px solid #9aa4b6">גיל</th><th style="text-align:start;padding:6px 10px;border-bottom:1.5px solid #9aa4b6">שנה</th><th style="text-align:end;padding:6px 10px;border-bottom:1.5px solid #9aa4b6">שכר חודשי</th><th style="text-align:end;padding:6px 10px;border-bottom:1.5px solid #9aa4b6">הפקדה שנתית</th><th style="text-align:end;padding:6px 10px;border-bottom:1.5px solid #9aa4b6">יתרה צבורה</th></tr></thead><tbody>${tb}</tbody></table>
+    <div style="margin-top:16px;font-size:11px;color:#8b95ac;line-height:1.6">אב-טיפוס להמחשה בלבד. התחזית מבוססת על שיעורי הפרשה ומקדם קצבה משוערים ועל השכר החזוי בתכנון הקריירה. אינה ייעוץ פנסיוני ואינה מתחשבת בדמי ניהול, בשינויי מקדם או מדד, או ברכיב קרן השתלמות. היוועצו ביועץ פנסיוני מורשה.</div>
+  </div>`;
+}
+document.getElementById("pensionPdfBtn").onclick=()=>pdfFromSheet(pensionSheetHTML(),"תכנון_פנסיוני.pdf",document.getElementById("pensionPdfBtn"));
 
 setTrack("nco");
 // אינטראקציה ראשונה (שינוי פקד או בחירת תלוש) חושפת את החישוב
