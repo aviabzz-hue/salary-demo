@@ -1333,7 +1333,7 @@ function careerSeries(){
   return rows;
 }
 /* ---- גרף SVG (קו) ---- */
-const fmtK=v=>v>=1000?(Math.round(v/100)/10)+"k":String(Math.round(v));
+const fmtK=v=>v>=1e6?(Math.round(v/1e5)/10)+"M":v>=1000?(Math.round(v/100)/10)+"k":String(Math.round(v));
 function chartGeom(rows,key){
   const W=720,H=280,padL=54,padR=18,padT=20,padB=34;
   const xmax=Math.max(...rows.map(r=>r.year),1),ymax=(Math.max(...rows.map(r=>r[key]))||1)*1.08;
@@ -1562,9 +1562,9 @@ function renderPensionControls(){
   document.getElementById("pensionControls").innerHTML=
      penSlider("pen-age","גיל נוכחי",25,60,1,a0,v=>v)
     +penSlider("pen-retire","גיל פרישה",57,67,1,pens.retireAge,v=>v)
-    +penSlider("pen-ret","תשואה שנתית (נטו)",0,8,0.25,pens.ret,v=>(+v).toFixed(2)+"%")
+    +penSlider("pen-ret","תשואה שנתית (נטו)",0,30,0.25,pens.ret,v=>(+v).toFixed(2)+"%")
     +penNum("pen-contrib","שיעור הפרשה לפנסיה (%)",pens.contrib,"מהתלוש: עובד 7% + מעסיק 7.5% + פיצויים 6% = 20.5%")
-    +penNum("pen-start","יתרה צבורה נוכחית (₪)",pens.startBal,"מתוך דוח הפנסיה שלכם. 0 אם מתחילים מאפס.")
+    +penNum("pen-start","סכום שנצבר עד היום (₪)",pens.startBal,"הסכום שכבר צברתם בקרן. המערכת מצרפת אליו את ההפקדות והתשואה העתידיות עד הפרישה. 0 אם מתחילים מאפס.")
     +penNum("pen-mek","מקדם קצבה",mek,"משתנה לפי קרן, גיל פרישה ומין. ברירת מחדל משוערת לפי הגיל.");
   const bind=(id,fn)=>{const x=document.getElementById(id);if(x)x.addEventListener("input",fn);};
   bind("pen-age",e=>{pens.ageNow=+e.target.value;document.getElementById("pen-age-out").textContent=e.target.value;renderPensionOut();});
@@ -1578,7 +1578,7 @@ function renderPensionControls(){
 function renderPensionOut(){
   const s=pensionSeries();
   document.getElementById("pen-bal").textContent="₪ "+F0(s.finalBal);
-  document.getElementById("pen-bal-sub").textContent=s.years>0?("בגיל "+pens.retireAge+" · בעוד "+s.years+" שנים"):"כבר בגיל הפרישה";
+  document.getElementById("pen-bal-sub").textContent=(s.years>0?("בגיל "+pens.retireAge+" · בעוד "+s.years+" שנים"):"כבר בגיל הפרישה")+(pens.startBal>0?" · כולל ₪"+F0(pens.startBal)+" שנצברו":"");
   document.getElementById("pen-annuity").textContent="₪ "+F0(s.annuity);
   document.getElementById("pen-annuity-sub").textContent="מקדם "+s.mek+" · ברוטו, לכל החיים";
   const rep=s.lastSalary>0?Math.round(s.annuity/s.lastSalary*100):0;
